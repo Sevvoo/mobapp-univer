@@ -1,0 +1,122 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:NearbyPlaces.ViewModels"
+             xmlns:models="clr-namespace:NearbyPlaces.Models"
+             x:Class="NearbyPlaces.MainPage"
+             x:DataType="vm:MainViewModel"
+             Title="Заклади поблизу">
+
+    <Grid RowDefinitions="Auto,*" Padding="16">
+        
+        <!-- Search filters -->
+        <VerticalStackLayout Grid.Row="0" Spacing="10">
+            
+            <!-- Category picker -->
+            <Picker Title="Категорія" 
+                    ItemsSource="{Binding Categories}"
+                    ItemDisplayBinding="{Binding Name}"
+                    x:Name="CategoryPicker"/>
+
+            <!-- Radius picker -->
+            <Picker Title="Радіус пошуку"
+                    ItemsSource="{Binding RadiusOptions}"
+                    ItemDisplayBinding="{Binding Name}"
+                    x:Name="RadiusPicker"/>
+
+            <!-- Keyword search -->
+            <Entry Placeholder="Пошук за назвою..."
+                   Text="{Binding SearchKeyword}"
+                   ReturnCommand="{Binding SearchCommand}"/>
+
+            <!-- Search button -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <Button Text="Пошук"
+                        Command="{Binding SearchCommand}"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White"
+                        FontAttributes="Bold"/>
+                <Button Grid.Column="1" 
+                        Text="Карта"
+                        Command="{Binding OpenMapCommand}"
+                        IsVisible="{Binding HasLocation}"
+                        BackgroundColor="#4CAF50"
+                        TextColor="White"/>
+            </Grid>
+
+            <!-- Status -->
+            <Label Text="{Binding StatusMessage}"
+                   FontSize="13"
+                   TextColor="Gray"
+                   HorizontalOptions="Center"/>
+
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                               IsVisible="{Binding IsLoading}"
+                               Color="{StaticResource Primary}"
+                               HeightRequest="30"/>
+        </VerticalStackLayout>
+
+        <!-- Places list -->
+        <CollectionView Grid.Row="1" 
+                        ItemsSource="{Binding Places}"
+                        Margin="0,10,0,0"
+                        SelectionMode="Single"
+                        SelectionChangedCommand="{Binding OpenPlaceDetailCommand}"
+                        SelectionChangedCommandParameter="{Binding Source={RelativeSource Self}, Path=SelectedItem}">
+            <CollectionView.EmptyView>
+                <Label Text="{Binding StatusMessage}"
+                       IsVisible="{Binding HasNoResults}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       TextColor="Gray"
+                       FontSize="16"
+                       Margin="0,40,0,0"/>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Place">
+                    <Border StrokeShape="RoundRectangle 12"
+                            Stroke="#E0E0E0"
+                            Padding="14"
+                            Margin="0,5"
+                            BackgroundColor="White">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                            <!-- Name -->
+                            <Label Text="{Binding Name}"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   LineBreakMode="TailTruncation"/>
+                            
+                            <!-- Distance -->
+                            <Label Grid.Column="1"
+                                   Text="{Binding DistanceFormatted}"
+                                   FontSize="14"
+                                   TextColor="{StaticResource Primary}"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"/>
+
+                            <!-- Category + Rating -->
+                            <HorizontalStackLayout Grid.Row="1" Spacing="10">
+                                <Label Text="{Binding CategoryDisplayName}"
+                                       FontSize="13"
+                                       TextColor="#666666"/>
+                                <Label Text="{Binding RatingFormatted}"
+                                       FontSize="13"
+                                       TextColor="#FFA000"/>
+                            </HorizontalStackLayout>
+
+                            <!-- Address -->
+                            <Label Grid.Row="2" Grid.ColumnSpan="2"
+                                   Text="{Binding Address}"
+                                   FontSize="12"
+                                   TextColor="Gray"
+                                   LineBreakMode="TailTruncation"
+                                   Margin="0,2,0,0"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+
+</ContentPage>
